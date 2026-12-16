@@ -35,7 +35,7 @@ export default function App() {
       <Route path="v2/*" element={<V2App />} />
       <Route element={<PhoneLayout />}>
         {/* boot → onboarding */}
-        <Route index element={<Navigate to="/onboarding" replace />} />
+        <Route index element={<Navigate to="/v2" replace />} />
 
         {/* public onboarding flow */}
         <Route path="onboarding">
@@ -67,7 +67,7 @@ export default function App() {
         </Route>
 
         {/* anything else → onboarding */}
-        <Route path="*" element={<Navigate to="/onboarding" replace />} />
+        <Route path="*" element={<Navigate to="/v2" replace />} />
       </Route>
     </Routes>
   )
