@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../state/session'
 import { useRecords } from '../app/recordsContext'
@@ -13,6 +14,9 @@ export function V2Home() {
   const { activePerson } = useSession()
   const { records, loading } = useRecords()
   const metrics = useMetrics()
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const toggle = (c: string) => setOpen((p) => { const n = new Set(p); if (n.has(c)) n.delete(c); else n.add(c); return n })
 
   if (loading) return <p className="mut">Loading…</p>
 
@@ -32,7 +36,12 @@ export function V2Home() {
   const attention = metrics.filter((m) => m.out).slice(0, 3)
   const outCount = metrics.filter((m) => m.out).length
   const byCat = new Map<string, Metric[]>()
-  for (const m of metrics) byCat.set(m.category, [...(byCat.get(m.category) ?? []), m])
+  const needle = q.trim().toLowerCase()
+  for (const m of metrics) {
+    if (needle && !`${m.name} ${m.category}`.toLowerCase().includes(needle)) continue
+    byCat.set(m.category, [...(byCat.get(m.category) ?? []), m])
+  }
+  const cats = [...byCat.entries()]
 
   return (
     <div className="stack">
@@ -43,13 +52,13 @@ export function V2Home() {
 
       {attention.length > 0 && (
         <section aria-labelledby="needs">
-          <h2 className="h2" id="needs" style={{ marginBottom: 10 }}>Needs attention</h2>
+          <h2 className="h2" id="needs" style={{ marginBottom: 4 }}>Needs attention</h2>
+          <p className="mut" style={{ fontSize: 14, marginBottom: 10 }}>{guidance('', undefined)}</p>
           <div className="stack">
             {attention.map((m) => (
               <button key={m.key} className="mc" style={{ borderColor: '#F0C99A' }} onClick={() => navigate(`/v2/trend/${m.key}`)}>
                 <div className="row"><strong>{m.name}</strong><StatusChip m={m} /></div>
                 <div style={{ fontSize: 20, fontWeight: 700, margin: '4px 0' }}>{valueText(m)}</div>
-                <p className="mut" style={{ fontSize: 14 }}>{guidance(m.name, m.range?.status === 'above' || m.range?.status === 'below' ? m.range.status : undefined)}</p>
               </button>
             ))}
             {outCount > attention.length && <p className="mut" style={{ fontSize: 14 }}>{outCount - attention.length} more outside the range are listed under All trends.</p>}
@@ -59,21 +68,31 @@ export function V2Home() {
 
       <section aria-labelledby="all">
         <h2 className="h2" id="all" style={{ marginBottom: 10 }}>All trends</h2>
-        {[...byCat.entries()].map(([cat, items]) => (
-          <div key={cat} style={{ marginBottom: 16 }}>
-            <h3 className="mut" style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 6 }}>{cat}</h3>
-            <div className="stack">
-              {items.map((m) => (
-                <button key={m.key} className="mc" onClick={() => navigate(`/v2/trend/${m.key}`)}>
-                  <div className="row">
-                    <div><strong>{m.name}</strong><div className="mut" style={{ fontSize: 14 }}>{valueText(m)} · {m.group.latest.date}</div></div>
-                    <StatusChip m={m} />
-                  </div>
+        <input className="inp" type="search" aria-label="Search tests" placeholder="Search tests, like sugar or kidney" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 12 }} />
+        {cats.length === 0 && <p className="mut">No tests match “{q}”.</p>}
+        <div className="stack">
+          {cats.map(([cat, items]) => {
+            const isOpen = !!q.trim() || open.has(cat)
+            const bad = items.filter((m) => m.out).length
+            return (
+              <div key={cat} className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                <button className="lnk" aria-expanded={isOpen} onClick={() => toggle(cat)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 16px', minHeight: 56, borderRadius: 0, color: 'var(--ink)' }}>
+                  <span style={{ textAlign: 'left' }}><strong>{cat}</strong> <span className="mut" style={{ fontWeight: 500 }}>· {items.length}</span></span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {bad > 0 ? <span className="chip warn">▲ {bad}</span> : <span className="chip ok">✓</span>}
+                    <span aria-hidden="true" style={{ transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}>›</span>
+                  </span>
                 </button>
-              ))}
-            </div>
-          </div>
-        ))}
+                {isOpen && items.map((m) => (
+                  <button key={m.key} className="lnk" onClick={() => navigate(`/v2/trend/${m.key}`)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 16px', minHeight: 56, borderRadius: 0, borderTop: '1px solid var(--line)', color: 'var(--ink)', fontWeight: 500, textAlign: 'left' }}>
+                    <span><strong style={{ fontWeight: 600 }}>{m.name}</strong><span className="mut" style={{ display: 'block', fontSize: 14 }}>{valueText(m)}</span></span>
+                    <StatusChip m={m} />
+                  </button>
+                ))}
+              </div>
+            )
+          })}
+        </div>
       </section>
     </div>
   )

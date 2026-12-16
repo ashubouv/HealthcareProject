@@ -58,6 +58,7 @@ export function bounds(name: string, person: Person | null): { low: number | nul
 
 /** Plain-language "what to do" for an out-of-range result. Never advises medication changes. */
 export function guidance(_name: string, status: 'above' | 'below' | undefined): string {
+  if (!status) return 'These are outside the usual range. Bring them to the next doctor visit. Do not change any medicine or diet because of one result.'
   const dir = status === 'above' ? 'higher' : 'lower'
   return `This result is ${dir} than the usual range. Add it to the questions for the next doctor visit. Do not change any medicine or diet because of one result.`
 }
