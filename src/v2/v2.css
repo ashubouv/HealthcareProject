@@ -1,0 +1,31 @@
+/* HealthKeeper v2 — mobile-first. Scoped under .v2 so v1 styles are untouched. */
+.v2{--bg:#F6F4EF;--ink:#14262B;--mut:#4F6368;--teal:#0E5A64;--teal-d:#0A4850;--line:#E3DED3;--blue:#1D5FA8;--warn:#B45F06;--err:#B3261E;
+  min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.5;display:flex;flex-direction:column;max-width:430px;margin:0 auto;box-shadow:0 0 0 1px var(--line)}
+.v2 *{box-sizing:border-box}.v2 button,.v2 input,.v2 select,.v2 textarea{font:inherit}.v2 h1,.v2 h2,.v2 h3,.v2 p{margin:0}
+.v2 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.v2 h1,.v2 .h2,.v2 .brand{font-family:'Fraunces',Georgia,serif;font-weight:600}
+.v2 h1{font-size:28px;line-height:1.2}.v2 .h2{font-size:22px;line-height:1.25}
+.v2 .mut{color:var(--mut)}
+.v2-main{flex:1 0 auto;padding:20px 16px 28px}
+.v2-head{background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v2 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.v2 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.v2 .btn:hover{background:var(--teal-d)}.v2 .btn.sec{background:#fff;color:var(--teal)}.v2 .btn.sec:hover{background:#EAF3F3}.v2 .btn[disabled]{opacity:.45;cursor:not-allowed}.v2 .btn.full{width:100%}
+.v2 .lnk{background:none;border:0;color:var(--teal);font-weight:600;cursor:pointer;min-height:44px;padding:0 10px;border-radius:10px}.v2 .lnk:hover{background:#E6EFEE}
+.v2 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.v2 .mc{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;color:inherit}.v2 .mc:hover{border-color:var(--teal);box-shadow:0 6px 20px rgba(14,90,100,.12)}
+.v2 .chip{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.v2 .ok{background:#DDEFEE;color:#0B4A52}.v2 .warn{background:#FCE9D2;color:#82420A}.v2 .info{background:#E4ECF7;color:#17467F}
+.v2 .inp{width:100%;min-height:48px;border:1.5px solid #8C958F;border-radius:12px;padding:8px 14px;background:#fff;color:var(--ink)}.v2 .inp.bad{border-color:var(--err)}
+.v2 .lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.v2 .err{color:var(--err);font-weight:600;font-size:14px;margin-top:6px}
+.v2 .stack>*+*{margin-top:12px}
+.v2 .seg{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid #B9B3A6;background:#fff;color:var(--ink);font-weight:600;cursor:pointer}.v2 .seg.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.v2 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.v2-nav{position:sticky;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px 10px;margin-top:auto}
+.v2-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;border:0;background:none;color:var(--mut);font-weight:600;font-size:12px;cursor:pointer;border-radius:12px}
+.v2-nav button.on{color:var(--teal)}.v2-nav .pl{display:grid;place-items:center;width:44px;height:30px;border-radius:15px;font-size:20px}.v2-nav button.add .pl{background:var(--teal);color:#fff}
+.v2 .band{fill:#DDEFEE}.v2 .spin{animation:v2sp 1s linear infinite}@keyframes v2sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.v2 .spin{animation:none}}
+.v2 .progress{height:10px;background:#E3DED3;border-radius:99px;overflow:hidden}.v2 .progress>i{display:block;height:100%;background:var(--teal)}
+.v2 .check{width:28px;height:28px;border-radius:50%;border:2px solid #8C958F;background:#fff;display:grid;place-items:center;flex:none;color:#fff;font-weight:800}.v2 .check.on{background:var(--teal);border-color:var(--teal)}

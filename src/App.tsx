@@ -17,6 +17,7 @@ import { RecordDetailScreen } from './app/RecordDetailScreen'
 import { DoctorSummaryScreen } from './app/DoctorSummaryScreen'
 import { AddDocument } from './app/AddDocument'
 import { useSession } from './state/session'
+import V2App from './v2/V2App'
 
 /**
  * A brand-new user starts unauthenticated with no data. The app boots to
@@ -30,6 +31,8 @@ export default function App() {
 
   return (
     <Routes>
+      {/* v2 — the redesigned app, at /v2. v1 below is untouched. */}
+      <Route path="v2/*" element={<V2App />} />
       <Route element={<PhoneLayout />}>
         {/* boot → onboarding */}
         <Route index element={<Navigate to="/onboarding" replace />} />

@@ -167,3 +167,14 @@ The design medium is **HTML/CSS/JS** — these are prototypes, not production co
 - `README.md` — this file
 - `chats/` — conversation transcripts (read these!)
 - `project/` — the `Design scope and approach` project files (HTML prototypes, assets, components)
+
+## v1 and v2
+
+- **v1** is the original app (`/onboarding`, `/app`), tagged `v1` in git. It is unchanged.
+- **v2** is the redesigned app at **`/v2`** (branch `v2`): email login, patient picker, Needs attention
+  home with one trend per test, sex-aware healthy ranges, add by camera or PDF with a review step,
+  today's medicines checklist, and a doctor summary. It uses the same API and database as v1, so the
+  same account and records appear in both. Code is in `src/v2/`.
+- To test v2 without touching the live v1 app, deploy the `v2` branch as a second Render service
+  (New → Web Service → this repo → branch `v2`, same build and start commands and the same environment
+  variables), then open `<that-url>/v2`.
