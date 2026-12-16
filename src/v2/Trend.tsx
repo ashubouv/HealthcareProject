@@ -32,6 +32,23 @@ export function V2Trend() {
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.time).toFixed(1)} ${y(p.num).toFixed(1)}`).join(' ')
   const bandTop = y(high ?? hi), bandBottom = y(low ?? lo)
   const latest = pts[pts.length - 1]
+  /** Keep a label only if it is at least `gap` px from the previous kept one; the last point always wins. */
+  const pick = (gap: number, extra?: (i: number) => boolean) => {
+    const keep = new Set<number>()
+    let lastX = -Infinity
+    pts.forEach((p, i) => {
+      const px = x(p.time)
+      if (px - lastX >= gap || (extra?.(i) && px - lastX >= gap * 0.6)) { keep.add(i); lastX = px }
+    })
+    const li = pts.length - 1
+    if (!keep.has(li)) {
+      for (const k of [...keep].reverse()) { if (x(pts[li].time) - x(pts[k].time) < gap) keep.delete(k); else break }
+      keep.add(li)
+    }
+    return keep
+  }
+  const valueIdx = pick(34)
+  const dateIdx = pick(52)
   const note = describeMeasure(m.name, m.group.latest.value, m.range)
   const reportSummary = byId(m.group.latest.recordId)?.explanation
   const first = pts[0], dir = pts.length > 1 && latest && first ? (latest.num > first.num ? 'up' : latest.num < first.num ? 'down' : 'flat') : null
@@ -41,22 +58,21 @@ export function V2Trend() {
       <button className="lnk" onClick={() => navigate('/v2/home')}>← All trends</button>
       <div className="row"><h1 style={{ fontSize: 24 }}>{m.name}</h1><StatusChip m={m} /></div>
       <p style={{ fontSize: 28, fontWeight: 800 }}>{valueText(m)}</p>
-      {m.range && <p className="mut">{m.range.label}</p>}
+      {m.range && <p className="mut" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{(low != null || high != null) && <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: 3, background: '#DDEFEE', border: '1px solid #8FB3B3', flex: 'none' }} />}{m.range.label}</p>}
 
       {pts.length >= 2 ? (
         <div className="card" style={{ padding: 8 }}>
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${m.name} over time. Latest ${valueText(m)}. Trend ${dir}.`}>
             {(low != null || high != null) && <rect className="band" x={PL} y={Math.min(bandTop, bandBottom)} width={W - PL - PR} height={Math.abs(bandBottom - bandTop)} />}
-            {(low != null || high != null) && <text x={W - PR - 4} y={Math.min(bandTop, bandBottom) + 14} textAnchor="end" fontSize="11" fill="#0B4A52" fontWeight="700">Healthy range</text>}
             <line x1={PL} x2={W - PR} y1={H - PB} y2={H - PB} stroke="#B9B3A6" />
             <path d={path} fill="none" stroke="#1D5FA8" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
             {pts.map((p, i) => (
               <g key={i}>
                 <circle cx={x(p.time)} cy={y(p.num)} r={i === pts.length - 1 ? 5 : 3} fill="#1D5FA8" />
                 {i === pts.length - 1 && <circle cx={x(p.time)} cy={y(p.num)} r="9" fill="none" stroke={m.out ? '#B45F06' : '#0E5A64'} strokeWidth="2.5" />}
-                <text x={x(p.time)} y={y(p.num) - 12} textAnchor="middle" fontSize="12" fontWeight="700" fill="#14262B">{p.num}</text>
-                <text x={x(p.time)} y={H - PB + 16} textAnchor={i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'} fontSize="11" fill="#4F6368">{fmtDMY(p.time).slice(0, 5)}</text>
-                {(i === 0 || i === pts.length - 1) && <text x={x(p.time)} y={H - PB + 30} textAnchor={i === 0 ? 'start' : 'end'} fontSize="10" fill="#4F6368">{new Date(p.time).getFullYear()}</text>}
+                {valueIdx.has(i) && <text x={Math.min(W - PR - 8, Math.max(PL + 8, x(p.time)))} y={y(p.num) - 13} textAnchor="middle" fontSize="12" fontWeight="700" fill="#14262B" stroke="#fff" strokeWidth="3" paintOrder="stroke">{p.num}</text>}
+                {dateIdx.has(i) && <text x={Math.min(W - PR, Math.max(PL, x(p.time)))} y={H - PB + 16} textAnchor={i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'} fontSize="11" fill="#4F6368">{fmtDMY(p.time).slice(0, 5)}</text>}
+                {dateIdx.has(i) && (i === 0 || i === pts.length - 1) && <text x={Math.min(W - PR, Math.max(PL, x(p.time)))} y={H - PB + 30} textAnchor={i === 0 ? 'start' : 'end'} fontSize="10" fill="#4F6368">{new Date(p.time).getFullYear()}</text>}
               </g>
             ))}
           </svg>
