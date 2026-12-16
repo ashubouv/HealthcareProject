@@ -18,7 +18,13 @@ export function V2Trend() {
   const m = metrics.find((x) => x.key === key)
   if (!m) return <div className="stack"><button className="lnk" onClick={() => navigate('/v2/home')}>← Back</button><p>That test was not found.</p></div>
 
-  const pts = m.group.readings.filter((r) => r.num != null).sort((a, b) => a.time - b.time) as (typeof m.group.readings[number] & { num: number })[]
+  // One point per day (the first listed reading that day), so same-day results never stack on top of each other.
+  // Every reading is still listed under "All readings" below.
+  const seenDay = new Set<string>()
+  const pts = m.group.readings
+    .filter((r) => r.num != null)
+    .filter((r) => { const d = fmtDMY(r.time); if (seenDay.has(d)) return false; seenDay.add(d); return true })
+    .sort((a, b) => a.time - b.time) as (typeof m.group.readings[number] & { num: number })[]
   const { low, high } = bounds(m.name, activePerson)
   const vals = pts.map((p) => p.num)
   let lo = Math.min(...vals), hi = Math.max(...vals)
@@ -84,7 +90,7 @@ export function V2Trend() {
       <section className="card stack">
         <h2 className="h2">What this means</h2>
         <p>{note ?? 'This is a result from the report. Ask the doctor what it means for this patient.'}</p>
-        {dir && <p className="mut">Across {pts.length} readings the value went {dir === 'flat' ? 'nowhere (unchanged)' : dir}.</p>}
+        {dir && <p className="mut">Across {pts.length} test dates the value went {dir === 'flat' ? 'nowhere (unchanged)' : dir}.</p>}
       </section>
 
       {m.out && (

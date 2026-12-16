@@ -15,18 +15,12 @@ export function V2Summary() {
   const [msg, setMsg] = useState<string | null>(null)
   const meds = deriveMeds(records).filter((m) => !isArchived(m.name))
   const out = metrics.filter((m) => m.out)
-  const questions = [
-    ...out.slice(0, 5).map((m) => `${m.name} was ${valueText(m)} (${m.status.toLowerCase()}). What does this mean, and do we need to act?`),
-    ...(meds.length ? ['Are all of these medicines still needed at these doses?'] : []),
-    'Is there a test that should be repeated before the next visit?',
-  ]
   const who = [activePerson?.fullName, activePerson?.ageYears ? `${activePerson.ageYears}` : null, activePerson?.gender].filter(Boolean).join(', ')
 
   const text = [
     `Health summary: ${who}`,
-    out.length ? '\nNeeds the doctor’s attention:\n' + out.map((m) => `- ${m.name}: ${valueText(m)} (${m.status}), ${m.group.latest.date}`).join('\n') : '\nNo results outside the healthy range.',
+    out.length ? '\nOutside the healthy range:\n' + out.map((m) => `- ${m.name}: ${valueText(m)} (${m.status}), ${m.group.latest.date}`).join('\n') : '\nNo results outside the healthy range.',
     meds.length ? '\nCurrent medicines:\n' + meds.map((m) => `- ${m.name}${m.dose ? ` ${m.dose}` : ''}${m.frequency ? `, ${m.frequency}` : ''}`).join('\n') : '',
-    '\nQuestions to ask:\n' + questions.map((q) => `- ${q}`).join('\n'),
   ].join('\n')
 
   const share = async () => {
@@ -39,12 +33,12 @@ export function V2Summary() {
 
   return (
     <div className="stack">
-      <h1>Doctor summary</h1>
-      <div className="card"><strong>{activePerson?.fullName}</strong><div className="mut">{who}</div></div>
+      <h1>Summary</h1>
+      <div className="card"><strong>{activePerson?.fullName}</strong><div className="mut">{[activePerson?.ageYears ? `${activePerson.ageYears} years` : null, activePerson?.gender].filter(Boolean).join(' · ')}</div></div>
 
       <section className="stack" aria-labelledby="s1">
-        <h2 className="h2" id="s1">Needs the doctor’s attention</h2>
-        {out.length === 0 ? <p className="mut">Nothing is outside the healthy range.</p> : out.map((m) => (
+        <h2 className="h2" id="s1">Outside the healthy range</h2>
+        {out.length === 0 ? <p className="mut">Everything is in range.</p> : out.map((m) => (
           <button key={m.key} className="mc" onClick={() => navigate(`/v2/trend/${m.key}`)}>
             <div className="row"><strong>{m.name}</strong><span className="chip warn">▲ {m.status}</span></div>
             <div>{valueText(m)} <span className="mut">· {m.group.latest.date}</span></div>
@@ -57,11 +51,6 @@ export function V2Summary() {
         {meds.length === 0 ? <p className="mut">None added yet.</p> : meds.map((m) => (
           <div key={m.name} className="card"><strong>{m.name}</strong><div className="mut" style={{ fontSize: 14 }}>{[m.dose, m.frequency].filter(Boolean).join(' · ')}</div></div>
         ))}
-      </section>
-
-      <section className="stack" aria-labelledby="s3">
-        <h2 className="h2" id="s3">Questions to ask</h2>
-        <ol style={{ margin: 0, paddingLeft: 20 }}>{questions.map((q, i) => <li key={i} style={{ marginBottom: 8 }}>{q}</li>)}</ol>
       </section>
 
       {activePerson?.notes && <section className="card"><h2 className="h2">History and notes</h2><p>{activePerson.notes}</p></section>}
